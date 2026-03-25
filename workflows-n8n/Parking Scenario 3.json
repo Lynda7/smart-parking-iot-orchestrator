@@ -1,0 +1,675 @@
+{
+  "name": "Parking Scenario 6",
+  "nodes": [
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "import random\nimport json\n\n#0 empty / off\n#1 car / off \n#2 empty / green\n#3 car / red\n#4 other\n\nfor item in _input.all():\n  data = json.loads(item.json.message)\n  s = data['status']\n  spots = data['spots'].split(':')\n  values = [int(spots[0]), int(spots[1]), int(spots[2])]\n  target_floor =  values.index(min(values))+1\n  x = 0\n  y = 0\n  \n  v = \"3\"\n  while v==\"3\" or v==\"1\":\n    y = random.randint(1, 50)\n    position = (target_floor - 1) * 50 + (y - 1)\n    v = s[position]\n    print(y,v)\n    if v == \"0\" or v == \"2\":\n      x = target_floor\n      break\n  \n  item.json.car = str(x)+\":\"+str(y)+\":\"+\"1\"\n  item.json.light = str(x)+\":\"+str(y)+\":\"+\"0\"\n\nreturn _input.all()"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        240
+      ],
+      "id": "1623e652-1261-422d-9069-1347b38c09ce",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/car",
+        "sendInputData": false,
+        "message": "={{ $json.car }}",
+        "options": {
+          "qos": 2
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        160
+      ],
+      "id": "3855d9a7-9728-4e69-889b-f90ee803cebb",
+      "name": "MQTT",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/light",
+        "sendInputData": false,
+        "message": "={{ $json.light }}",
+        "options": {
+          "qos": 2,
+          "retain": false
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        320
+      ],
+      "id": "3433bc86-8607-4e5f-8bf4-7f6d869a8a68",
+      "name": "MQTT1",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/light",
+        "sendInputData": false,
+        "message": "={{ $json.message.parseJson().status+\":1\" }}",
+        "options": {
+          "qos": 2
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        80
+      ],
+      "id": "322d411d-b033-44d3-8fca-f273349bf8ee",
+      "name": "MQTT2",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/gfloor",
+        "sendInputData": false,
+        "message": "1:1",
+        "options": {
+          "qos": 2
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        460
+      ],
+      "id": "cc24e251-3440-41e4-a11a-b52e22b22b58",
+      "name": "MQTT4",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/gfloor",
+        "sendInputData": false,
+        "message": "2:1",
+        "options": {
+          "qos": 2
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        620
+      ],
+      "id": "4b118978-4d9c-4f31-9f1d-7d6416c5d492",
+      "name": "MQTT5",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/gfloor",
+        "sendInputData": false,
+        "message": "3:1",
+        "options": {
+          "qos": 2
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        780
+      ],
+      "id": "dd2da27f-8698-40d4-b2b1-5b537c40275d",
+      "name": "MQTT6",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/gfloor",
+        "sendInputData": false,
+        "message": "1:0",
+        "options": {
+          "qos": 2,
+          "retain": false
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        940
+      ],
+      "id": "8a9aa816-9ee3-4f9f-bbf3-766395f939e7",
+      "name": "MQTT7",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/gfloor",
+        "sendInputData": false,
+        "message": "2:0",
+        "options": {
+          "qos": 2
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        1100
+      ],
+      "id": "4c16f6f5-5687-4da7-9185-1763de786fcf",
+      "name": "MQTT8",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/gfloor",
+        "sendInputData": false,
+        "message": "3:0",
+        "options": {
+          "qos": 2
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        1260
+      ],
+      "id": "5dd23450-b558-497a-b3d7-f74ee854c34e",
+      "name": "MQTT9",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topics": "bounceur/cupcarbon/realparking/status",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mqttTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1620,
+        460
+      ],
+      "id": "d0ce8175-2e9c-4614-a532-0a90b31bb61d",
+      "name": "MQTT Trigger",
+      "credentials": {
+        "mqtt": {
+          "id": "Toirx3Z3lenzbIiX",
+          "name": "EMQX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6934c887-2ad7-47c6-8b95-4e1876250b95",
+                    "leftValue": "={{ $json.message.parseJson().action }}",
+                    "rightValue": "exit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a1f2f87a-985f-4233-9dae-be2f74e8ab99",
+                    "leftValue": "={{ $json.message.parseJson().action }}",
+                    "rightValue": "entry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1160,
+        320
+      ],
+      "id": "05a07985-c51a-47c2-a316-f347157ce91e",
+      "name": "Switch",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7feb2cb-b33b-43dc-b94e-419f5043ac38",
+              "leftValue": "={{ $json.message.parseJson().spots.split(\":\")[0].toNumber() }}",
+              "rightValue": 24,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        460
+      ],
+      "id": "143cedda-eb86-4e68-a41c-f2e828808f85",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7feb2cb-b33b-43dc-b94e-419f5043ac38",
+              "leftValue": "={{ $json.message.parseJson().spots.split(\":\")[1].toNumber() }}",
+              "rightValue": 24,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        620
+      ],
+      "id": "a30816ab-60ed-4696-a93b-cbafb8777592",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7feb2cb-b33b-43dc-b94e-419f5043ac38",
+              "leftValue": "={{ $json.message.parseJson().spots.split(\":\")[2].toNumber() }}",
+              "rightValue": 24,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        780
+      ],
+      "id": "0aaa2744-80e2-4fbd-a933-aa5d0e4fb755",
+      "name": "Filter2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7feb2cb-b33b-43dc-b94e-419f5043ac38",
+              "leftValue": "={{ $json.message.parseJson().spots.split(\":\")[0].toNumber() }}",
+              "rightValue": 24,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        940
+      ],
+      "id": "6aeeb692-275f-47e9-a644-0e1c34b12375",
+      "name": "Filter3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7feb2cb-b33b-43dc-b94e-419f5043ac38",
+              "leftValue": "={{ $json.message.parseJson().spots.split(\":\")[1].toNumber() }}",
+              "rightValue": 24,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        1100
+      ],
+      "id": "64a86fc3-d498-4d3c-8178-e92787a4d6dc",
+      "name": "Filter4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7feb2cb-b33b-43dc-b94e-419f5043ac38",
+              "leftValue": "={{ $json.message.parseJson().spots.split(\":\")[2].toNumber() }}",
+              "rightValue": 24,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        1260
+      ],
+      "id": "cf3d7296-7a4d-4ab5-9bdf-0214a5eab059",
+      "name": "Filter5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "MQTT1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MQTT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MQTT Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "MQTT2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "MQTT4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "MQTT5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter2": {
+      "main": [
+        [
+          {
+            "node": "MQTT6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter3": {
+      "main": [
+        [
+          {
+            "node": "MQTT7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter4": {
+      "main": [
+        [
+          {
+            "node": "MQTT8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter5": {
+      "main": [
+        [
+          {
+            "node": "MQTT9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "06431061-76da-4d66-8487-161cab1d5bd5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "30ad621c14d178fbe48b7d84711af278377111971710cadf197d688f8b41c15e"
+  },
+  "id": "HoAgtw06ShyGYrOO",
+  "tags": []
+}

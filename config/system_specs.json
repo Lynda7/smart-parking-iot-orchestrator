@@ -1,0 +1,17 @@
+{
+  "project": "Smart Parking Digital Twin",
+  "infrastructure": {
+    "total_floors": 3,
+    "spots_per_floor": 50,
+    "total_capacity": 150
+  },
+  "energy_parameters": {
+    "led_wattage": 5,
+    "activation_threshold": 0.5
+  },
+  "communication": {
+    "protocol": "MQTT",
+    "broker": "EMQX / HiveMQ",
+    "qos_level": 1
+  }
+}

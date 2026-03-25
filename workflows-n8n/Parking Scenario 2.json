@@ -1,0 +1,226 @@
+{
+  "name": "Parking Scenario 2",
+  "nodes": [
+    {
+      "parameters": {
+        "topics": "bounceur/cupcarbon/realparking/status",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mqttTrigger",
+      "typeVersion": 1,
+      "position": [
+        -440,
+        0
+      ],
+      "id": "e91486ca-a43c-4b0b-8bd2-0ae60c0cd686",
+      "name": "MQTT Trigger",
+      "credentials": {
+        "mqtt": {
+          "id": "FxCwnaNXP4a9Srw2",
+          "name": "MQTT account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "python",
+        "pythonCode": "import random\n\nfor item in _input.all():\n  s = item.json.message\n  v = \"3\"\n  while v==\"3\":\n    x = random.randint(1, 3)\n    y = random.randint(1, 50)\n    v = s[(x-1)*50+y]\n  item.json.car = str(x)+\":\"+str(y)+\":\"+\"1\"\n  item.json.light = str(x)+\":\"+str(y)+\":\"+\"0\"\nreturn _input.all()"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        100,
+        140
+      ],
+      "id": "ea189348-d9af-418d-a906-556bd2b6a63d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/car",
+        "sendInputData": false,
+        "message": "={{ $json.car }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        380,
+        40
+      ],
+      "id": "2ed2e912-79a4-4035-b533-40147da05997",
+      "name": "MQTT",
+      "credentials": {
+        "mqtt": {
+          "id": "FxCwnaNXP4a9Srw2",
+          "name": "MQTT account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/light",
+        "sendInputData": false,
+        "message": "={{ $json.light }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        380,
+        220
+      ],
+      "id": "c4ea5198-e2aa-4ff2-8f11-413163f9141b",
+      "name": "MQTT1",
+      "credentials": {
+        "mqtt": {
+          "id": "FxCwnaNXP4a9Srw2",
+          "name": "MQTT account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.parseJson().action }}",
+                    "rightValue": "exit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "287a7eba-b139-4e1d-92ca-e972467f4508"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "99abbf51-4b8f-4962-865b-0b483b5c6722",
+                    "leftValue": "={{ $json.message.parseJson().action }}",
+                    "rightValue": "entry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -200,
+        0
+      ],
+      "id": "12148241-7755-4844-b47e-be627105cf85",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "topic": "bounceur/cupcarbon/realparking/light",
+        "sendInputData": false,
+        "message": "={{ $json.message.parseJson().status+\":1\" }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -140
+      ],
+      "id": "c9ce439e-5d48-4a88-bd02-d133d365043a",
+      "name": "MQTT2",
+      "credentials": {
+        "mqtt": {
+          "id": "FxCwnaNXP4a9Srw2",
+          "name": "MQTT account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MQTT Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "MQTT1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "MQTT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "MQTT2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b5c5089b-cbd9-4bfb-a6ce-a9f6614eccdc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "30ad621c14d178fbe48b7d84711af278377111971710cadf197d688f8b41c15e"
+  },
+  "id": "LSWSz0rvzxhLdkXK",
+  "tags": []
+}
